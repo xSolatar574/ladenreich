@@ -1,0 +1,7 @@
+android/key.*
+android/out/
+android/assets/
+*.apk
+*.zip
+__pycache__/
+*.idsig

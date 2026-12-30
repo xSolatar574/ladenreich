@@ -1,0 +1,2 @@
+<resources><string name="n">Ladenreich</string><color name="bg">#e23d3d</color>
+<style name="T" parent="@android:style/Theme.Material.Light.NoActionBar"><item name="android:windowBackground">@color/bg</item><item name="android:statusBarColor">@color/bg</item><item name="android:navigationBarColor">@color/bg</item></style></resources>

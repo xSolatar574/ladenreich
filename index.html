@@ -22,7 +22,7 @@ header::after{content:"";position:absolute;left:0;right:0;top:calc(100% - 1px);h
 #geld{font-weight:900;font-size:31px;line-height:1.1;letter-spacing:-.5px;white-space:nowrap;font-variant-numeric:tabular-nums}
 #ps{font-weight:500;font-size:15px;opacity:.95;font-variant-numeric:tabular-nums}
 .rund{width:46px;height:46px;border-radius:50%;display:grid;place-items:center;background:var(--dred);color:#fff;pointer-events:auto}
-#ort{position:absolute;left:12px;top:calc(var(--t) + 92px);background:#fff;border-radius:16px;padding:8px 14px;display:block;text-align:left;box-shadow:0 3px 0 rgba(31,35,64,.25);min-width:170px}
+#ort{position:absolute;left:12px;top:calc(var(--t) + 92px);background:#fff;border-radius:16px;padding:8px 14px;display:block;text-align:left;box-shadow:0 3px 0 rgba(31,35,64,.25);min-width:170px;max-width:calc(100vw - 24px)}
 #ort b{font-weight:700;font-size:18px;display:flex;justify-content:space-between;gap:14px}
 #ort b span{font-weight:500;color:var(--mut);font-variant-numeric:tabular-nums}
 #ort small{font-size:14px;color:var(--mut)}
@@ -78,9 +78,10 @@ nav button:active span,.kauf:active{transform:translateY(2px)}
 .mitte{text-align:center;margin:0 0 16px}
 .box{background:var(--soft);border-radius:16px;padding:12px 15px;margin-bottom:10px}.box p{margin:0 0 5px}.box p:last-child{margin:0}
 .box .z{display:flex;justify-content:space-between;gap:10px}
-#welt{flex:none;height:44%;overflow:auto;background:#8fd0e6;position:relative;overscroll-behavior:contain}
+#welt{flex:none;height:40%;overflow:hidden;background:#8fd0e6;position:relative;overscroll-behavior:contain}
 #welt svg{display:block}
 #welt text{font:700 17px Rubik,sans-serif;fill:#1f2340;stroke:#fff;stroke-width:4px;paint-order:stroke}
+.fl{font-size:34px;line-height:1;text-align:center}
 .st{color:#e0a100;letter-spacing:1px}
 #hin{position:absolute;left:0;right:0;top:calc(var(--t) + 176px);display:grid;justify-items:center;pointer-events:none;padding:0 20px}
 #hin div{background:var(--ink);color:#fff;border-radius:14px;padding:10px 16px;text-align:center;font-size:15px;max-width:340px}
@@ -90,7 +91,7 @@ nav button:active span,.kauf:active{transform:translateY(2px)}
 <canvas id="k" aria-label="Stadtkarte"></canvas>
 <header><div class="kasse"><div><div id="geld">0 €</div><span id="ps"></span></div>
 <button class="rund" data-a="opt" aria-label="Einstellungen"><svg class="i"><use href="#i-opt"/></svg></button></div></header>
-<button id="ort" data-a="welt"><b><u id="on" style="text-decoration:none"></u><span id="oz"></span></b><small id="os"></small><div class="bar"><i id="ob"></i></div></button>
+<button id="ort" data-a="welt"><b><u id="on" style="text-decoration:none;overflow:hidden;text-overflow:ellipsis;white-space:nowrap"></u><span id="oz"></span></b><small id="os"></small><div class="bar"><i id="ob"></i></div></button>
 <div id="hin" hidden><div></div></div>
 <div id="karte" hidden></div>
 <nav>
@@ -102,7 +103,7 @@ nav button:active span,.kauf:active{transform:translateY(2px)}
 </nav>
 <div id="blatt" hidden></div>
 <button id="upd" data-a="upd" hidden>Update geladen: neu starten</button>
-<script>const LAND="/*LAND*/";</script>
+<script>const WELT=/*WELT*/;</script>
 <script>
 // ---------- Daten ----------
 const $=i=>document.getElementById(i);
@@ -181,10 +182,28 @@ const CI=[
 {id:'sydney',n:'Sydney',l:'Australien',z:'Australia/Sydney',st:4,c:42,x:151.2,y:-33.9,e:[-12,8,'end'],style:'org',riv:[[[-1100,-260],[-450,-120],[0,-330],[500,-240],[1100,-420]],240],sea:[1,.1,760,60],gr:.15,pal:{g:'#e6dfcf',b:'#f4eee0',r:['#d9694a','#6f8fb0','#e39a5a','#8fa3b5'],w:'#c9bda4',p:'#7cc26a',s:'#3aa9dc'},v:['The Rocks','Bondi','Newtown','Manly','Surry Hills'],na:['Koala','Harbour','Wattle','Billabong','Kookaburra'],w:[['oper','Opernhaus'],['bogen','Harbour Bridge'],['funk','Sydney Tower']]},
 {id:'newyork',n:'New York',l:'USA',z:'America/New_York',st:5,c:46,x:-74,y:40.7,e:[12,8],style:'grid',riv:[[[-820,-1400],[-760,1400]],330],riv2:[[[760,-1400],[700,0],[800,1400]],260],hoch:2.1,pal:{g:'#cfd0d3',b:'#e2e1dd',r:['#a89f94','#8c94a3','#b5735a','#c4bcae'],w:'#7d7f8c',p:'#7dbb6a',s:'#5aa9cf'},v:['Midtown','Harlem','SoHo','Chelsea','East Village'],na:['Liberty','Big Apple','Broadway','Hudson','Empire'],w:[['freiheit','Freiheitsstatue'],['empire','Empire State Building'],['bruecke','Brooklyn Bridge']]},
 {id:'tokio',n:'Tokio',l:'Japan',z:'Asia/Tokyo',st:5,c:48,x:139.7,y:35.7,e:[12,8],style:'org',riv:[[[1100,-500],[600,-420],[350,100],[520,560],[420,1400]],110],sea:[.35,.94,860,40],hoch:1.5,pal:{g:'#d8d5d9',b:'#eceaea',r:['#7f8fae','#c96a78','#a9b2c4','#5f8a92'],w:'#8f8d9e',p:'#8ccb86',s:'#59b2dc'},v:['Shibuya','Asakusa','Ginza','Shinjuku','Ueno'],na:['Sakura','Neko','Fuji','Momo','Kumo'],w:[['tokyo','Tokyo Tower'],['tempel','Sensō-ji'],['funk','Skytree']]}];
+CI.forEach((c,i)=>c.k=i);['DE','AT','NL','FR','IT','GB','TR','EG','BR','AU','US','JP'].forEach((c,i)=>CI[i].cc=c);
+// Übrige Städte der Welt: Name, Land, Länge, Breite, Größe 0-11, Zeitzone, Küste. Neue nur hinten anhängen (Spielstand!)
+const NAM={de:'Linde Adler Krone Sonnenhof Rathaus Mühle Schwanen Rosen Marktblick Edelweiß',fr:'Soleil Étoile Belle Rivage Fleur Jardin Mistral Papillon Lavande Azur',me:'Sol Luna Olivia Mare Corona Marina Stella Verde Limone Aurora',no:'Fjord Nordlicht Elch Birke Polar Hygge Lachs Sommer Wiking Schnee',os:'Zlata Mila Slavia Vesna Ambra Orzeł Dunja Kalina Matrjoschka Bor',an:'Maple Harbour Sunny Eagle Golden Lucky Hill River Oak Star',la:'Sol Fiesta Cóndor Palma Coco Luna Mariposa Colibrí Tierra Mango',ar:'Oase Jasmin Dattel Karawane Granatapfel Halbmond Safran Falke Minze Zeder',tu:'Seide Tulpe Basar Steppe Nar Yıldız Karawane Pistazie Altyn Adler',in:'Lotus Pfau Chai Mango Elefant Diwali Kurkuma Tiger Jasmin Ganesha',af:'Baobab Savanne Kilima Zebra Safari Mango Trommel Akazie Impala Jambo',as:'Lotus Drache Jade Bambus Orchidee Goldfisch Mango Laterne Reis Perle',jp:'Sakura Neko Fuji Momo Kumo Hana Tanuki Matcha Koi Yuki',pa:'Koralle Aloha Kokos Lagune Palme Muschel Delfin Hibiskus Brise Passat'};
+const WNA={funk:'Fernsehturm',rad:'Riesenrad',museum:'Stadtmuseum',brunnen:'Großer Brunnen',saeule:'Denkmalsäule',stadion:'Stadion',bruecke:'Hängebrücke',schloss:'Stadtpalast',moschee:'Große Moschee',kirche:'Stadtkirche',tempel:'Alter Tempel',gitter:'Aussichtsturm',zitadelle:'Zitadelle',empire:'Hochhaus',pantheon:'Rathaus',tor:'Stadttor',bigben:'Uhrenturm',galata:'Rundturm',zucker:'Aussichtsberg',dom:'Kathedrale'};
+const EUW='kirche museum brunnen tor bigben schloss saeule pantheon stadion rad',WAH={de:EUW,fr:EUW,no:'kirche museum funk schloss stadion bigben rad',os:'dom museum brunnen schloss saeule stadion tor',me:'dom museum brunnen galata pantheon saeule stadion',an:'kirche museum empire stadion bigben pantheon rad',la:'dom museum saeule stadion brunnen pantheon',ar:'moschee zitadelle museum brunnen gitter tor stadion',tu:'moschee museum tor saeule brunnen stadion galata',in:'tempel tor museum schloss brunnen stadion',af:'museum stadion saeule gitter brunnen pantheon',as:'tempel funk museum rad stadion schloss',jp:'tempel funk museum rad stadion tor',pa:'zucker museum kirche stadion saeule'};
+const ECHT={Hamburg:'kirche Michel',München:'dom Frauenkirche',Köln:'dom Kölner Dom',Dortmund:'stadion Westfalenstadion',Stuttgart:'funk Fernsehturm',Moskau:'dom Basilius-Kathedrale','St. Petersburg':'schloss Winterpalast',Prag:'bruecke Karlsbrücke',Budapest:'bruecke Kettenbrücke',Athen:'pantheon Parthenon',Barcelona:'dom Sagrada Família',Madrid:'schloss Königspalast',Sevilla:'schloss Alcázar',Lissabon:'galata Torre de Belém',Porto:'bogen Ponte Dom Luís I',Kopenhagen:'schloss Schloss Amalienborg',Stockholm:'schloss Königliches Schloss',Oslo:'oper Opernhaus',Helsinki:'dom Dom von Helsinki',Reykjavík:'kirche Hallgrímskirkja',Brüssel:'pantheon Grand-Place',Brügge:'bigben Belfried',Luxemburg:'schloss Großherzoglicher Palast',Genf:'brunnen Jet d’eau',Luzern:'bruecke Kapellbrücke',Bern:'bigben Zytglogge',Salzburg:'zitadelle Festung Hohensalzburg',Graz:'bigben Uhrturm',Innsbruck:'schloss Hofburg',Mailand:'dom Mailänder Dom',Venedig:'bruecke Rialtobrücke',Florenz:'dom Dom Santa Maria del Fiore',Turin:'gitter Mole Antonelliana',Lyon:'notre Notre-Dame de Fourvière',Marseille:'notre Notre-Dame de la Garde',Straßburg:'notre Straßburger Münster',Bordeaux:'brunnen Miroir d’eau',Manchester:'pantheon Rathaus',Liverpool:'bigben Royal Liver Building',Edinburgh:'zitadelle Edinburgh Castle',Dublin:'saeule The Spire',Warschau:'empire Kulturpalast',Krakau:'schloss Wawel',Danzig:'tor Krantor',Bukarest:'schloss Parlamentspalast',Sofia:'dom Alexander-Newski-Kathedrale',Belgrad:'zitadelle Festung Belgrad',Dubrovnik:'zitadelle Stadtmauer',Zagreb:'dom Kathedrale',Kyjiw:'dom Sophienkathedrale',Riga:'kirche Petrikirche',Tallinn:'galata Kiek in de Kök',Vilnius:'galata Gediminas-Turm',Valletta:'dom St. John’s Co-Cathedral',Monaco:'schloss Fürstenpalast','Monte-Carlo':'schloss Casino',Vatikanstadt:'dom Petersdom','San Marino':'galata Guaita-Turm',Ankara:'pantheon Anıtkabir',Izmir:'bigben Saat Kulesi',İzmir:'bigben Saat Kulesi',Jerusalem:'moschee Felsendom',Amman:'arena Römisches Theater',Dubai:'empire Burj Khalifa','Abu Dhabi':'moschee Scheich-Zayid-Moschee',Doha:'museum Museum für Islamische Kunst','Kuwait-Stadt':'funk Kuwait Towers',Riad:'empire Kingdom Centre',Isfahan:'moschee Schah-Moschee',Teheran:'tor Azadi-Turm',Samarkand:'moschee Registan',Astana:'funk Bajterek',Lahore:'zitadelle Lahore Fort','Neu-Delhi':'triumph India Gate',Mumbai:'triumph Gateway of India',Jaipur:'schloss Hawa Mahal',Kalkutta:'schloss Victoria Memorial',Hyderabad:'tor Charminar',Kathmandu:'tempel Swayambhunath',Colombo:'funk Lotus Tower',Rangun:'tempel Shwedagon-Pagode',Bangkok:'tempel Wat Arun','Phnom Penh':'schloss Königspalast',Hanoi:'tempel Ein-Säulen-Pagode','Kuala Lumpur':'empire Petronas Towers',Singapur:'rad Singapore Flyer',Jakarta:'saeule Monas',Manila:'zitadelle Fort Santiago',Peking:'tempel Himmelstempel',Shanghai:'funk Oriental Pearl Tower','Xi’an':'tempel Große Wildganspagode',Taipeh:'empire Taipei 101',Seoul:'tempel Gyeongbokgung',Pjöngjang:'triumph Triumphbogen',Osaka:'schloss Burg Osaka',Kyoto:'tempel Kinkaku-ji',Hiroshima:'dom Friedensdenkmal',Melbourne:'rad Melbourne Star',Canberra:'pantheon Parlament',Auckland:'funk Sky Tower',Washington:'saeule Washington Monument','Los Angeles':'stadion Hollywood Bowl',Chicago:'empire Willis Tower','San Francisco':'bruecke Golden Gate Bridge','Las Vegas':'rad High Roller',Toronto:'funk CN Tower',Ottawa:'bigben Parliament Hill','Mexiko-Stadt':'saeule Ángel de la Independencia',Havanna:'pantheon Capitolio','Buenos Aires':'saeule Obelisk',Brasília:'dom Kathedrale','São Paulo':'museum MASP',Santiago:'empire Gran Torre',Lima:'dom Kathedrale',Quito:'dom Basílica del Voto Nacional',Cusco:'dom Kathedrale',Montevideo:'empire Palacio Salvo',Casablanca:'moschee Hassan-II.-Moschee',Rabat:'gitter Hassan-Turm',Marrakesch:'gitter Koutoubia',Tunis:'moschee Ez-Zitouna-Moschee',Algier:'saeule Maqam asch-Schahid',Kapstadt:'zucker Tafelberg',Pretoria:'pantheon Union Buildings',Dakar:'saeule Monument der Renaissance',Yamoussoukro:'pantheon Basilika Notre-Dame-de-la-Paix',Nairobi:'empire KICC'};
+const VT='Altstadt Neustadt Nordviertel Südviertel Marktviertel Ostviertel Westviertel Bahnhofsviertel Gartenstadt Universitätsviertel'.split(' ');
+const PAL={eu:P_EU,no:{...P_EU,g:'#dcdcd6',b:'#efeee6',r:['#b8453a','#c98a3a','#6f8296','#8f4a42'],p:'#8dbf7c',s:'#5aa7c9'},sued:{...P_EU,g:'#ecdcc0',b:'#f9efd8',r:['#d97a4a','#e39a62','#c9643f','#e8b27a'],s:'#43b0d6'},wueste:CI[7].pal,trop:CI[8].pal,asien:{g:'#dcd6d0',b:'#efeae0',r:['#c25a4e','#7f8fae','#d99a5a','#5f8f86'],w:'#a99c90',p:'#83c67c',s:'#4fb4d4'},afrika:{g:'#e6cfa6',b:'#f3e4c4',r:['#c96f45','#d9995a','#9c7a5c','#e0b070'],w:'#b08d62',p:'#93c063',s:'#4fb0c9'},amerika:{g:'#d6d5d2',b:'#e9e6df',r:['#a8806a','#8c94a3','#c2694f','#c4b6a2'],w:'#95908c',p:'#84c074',s:'#58abd2'}};
+const RP={de:'eu',fr:'eu',os:'eu',no:'no',me:'sued',an:'amerika',la:'trop',ar:'wueste',tu:'wueste',in:'asien',as:'asien',jp:'asien',af:'afrika',pa:'trop'},STK=[1,1,2,2,2,3,3,3,4,4,5,5];
+WELT.S.forEach(([n,cc,x,y,k,z,ku])=>{const[l,rg]=WELT.L[cc],q=rng(cc+n),mix=t=>{const a=t.split(' ');for(let i=a.length-1;i>0;i--){const j=q()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+ const c={id:cc+n,n,l,cc,x,y,k,z:WELT.TZ[z],st:STK[k],c:23+2*k+(q()*2|0),na:mix(NAM[rg]).slice(0,5),v:mix(VT.join(' ')).slice(0,5),pal:PAL[RP[rg]]},fl=()=>{const w=q()*Math.PI,o=(q()-.5)*700,a=90+q()*170,f=q()*6,dx=Math.cos(w),dy=Math.sin(w);return[[-1500,-750,0,750,1500].map((t,i)=>{const s=o+a*Math.sin(f+i*1.7);return[dx*t-dy*s,dy*t+dx*s]}),80+q()*100]};
+ if(ku){const w=q()*6.283;c.sea=[Math.cos(w),Math.sin(w),640+Math.abs(Math.sin(w))*220+q()*90,35+q()*40]}if(q()<(ku?.4:.85))c.riv=fl();
+ if(n=='Venedig'){c.kan=1;c.riv=CI[2].riv;delete c.sea}
+ c.style=q()<(cc=='US'?.7:.15)?'grid':q()<.35?'rad':'org';c.gr=.07+q()*.12;c.hoch=k>8?1.5:k>5?1.2:1;const r=c.pal.r;if(q()<.5)c.pal={...c.pal,r:[r[1],r[2],r[0],r[3]]};
+ const e=ECHT[n]&&!(n=='Hyderabad'&&cc!='IN')&&!(n=='Santiago'&&cc!='CL')&&!(n=='Barcelona'&&cc!='ES')&&!(n=='Tripolis')?ECHT[n]:'',ek=e.split(' ')[0];
+ c.w=[...(e?[[ek,e.slice(ek.length+1)]]:[]),...mix(WAH[rg]).filter(t=>t!=ek).map(t=>[t,WNA[t]])].slice(0,3);CI.push(c)});
+const LK={};CI.forEach((c,i)=>(LK[c.cc]=LK[c.cc]||[]).push(i));for(const k in LK)LK[k].sort((a,b)=>CI[a].k-CI[b].k||CI[a].n.localeCompare(CI[b].n));
+const flag=cc=>String.fromCodePoint(...[...cc].map(c=>127397+c.charCodeAt(0)));
 const MAXL=10,WB=[.15,.25,.4];
 const LV=l=>(1+.4*(l-1))*(l>=10?1.25:1);
-const fK=i=>Math.pow(4,i),fE=i=>Math.pow(3.3,i);          // Preise und Einkommen je Stadt
-const freiPreis=i=>i?2.5e5*Math.pow(4,i-1):0;
+const fK=i=>Math.pow(4,CI[i].k),fE=i=>Math.pow(3.3,CI[i].k);          // Preise und Einkommen je Stadt
+const freiPreis=i=>!i?0:CI[i].k?2.5e5*Math.pow(4,CI[i].k-1):1.2e5;
 const SLOT=3,START=5;
 const ST={
 sl:{n:'Ladenplätze',i:'platz',c:'#e23d3d',max:i=>Math.ceil((CI[i].c-START)/SLOT),p:(i,l)=>120*Math.pow(2.6,l)*fK(i)},
@@ -256,7 +275,7 @@ function stadt(ci){
  const keys=Object.keys(CA);if(keys.length>KM)delete CA[keys.find(k=>k!=G.c)];
  return CA[ci]={la,E,Q:E.map(e=>e[2]).sort((a,b)=>a-b),W,T:Object.values(T).sort((a,b)=>a.y-b.y),gr,pf,pl,fl,br,see,bp,bs,bl,flu}}
 // ---------- Spielstand ----------
-let G={m:60,ges:0,c:0,ton:1,s:[neueStadt()].concat(Array(11).fill(null)),tipp:0};
+let G={m:60,ges:0,c:0,ton:1,s:[neueStadt()].concat(Array(CI.length-1).fill(null)),tipp:0};
 function neueStadt(r){return{o:{},sl:0,inc:0,re:0,w:[0,0,0],r:r||0}}
 const KEY='ladenreich1';
 function laden(){let t=null;try{t=window.Speicher&&Speicher.laden()}catch(e){}if(!t)try{t=localStorage.getItem(KEY)}catch(e){}
@@ -279,10 +298,10 @@ function netz(i){ // aktive Verbindungen, Schleifen
  for(const k of rk)for(let[a,b]of[ak[k],[ak[k][1],ak[k][0]]]){if(seen.has(a+'>'+b))continue;const f=[];let g=0;while(!seen.has(a+'>'+b)&&g++<200){seen.add(a+'>'+b);f.push(a);const o=ord[b],n=o[(o.indexOf(a)+o.length-1)%o.length];a=b;b=n}
   let A=0;f.forEach((v,i)=>{const p=D.la[v],q=D.la[f[(i+1)%f.length]];A+=p.x*q.y-q.x*p.y});if(A>1)fl.push(f)}
  return{ak,br,loop,fl,deg:adj.map(a=>a.length)}}
-const RZ={};
+const RZ={},BAL=3;let warte=[];
 const mult=(i,s=G.s[i])=>(1+.1*s.inc)*(1+.08*s.re)*(1+s.w.reduce((a,x,k)=>a+(x?WB[k]:0),0))*Math.pow(2,s.r);
-function rechne(i){const S=G.s[i];if(!S)return null;const D=stadt(i),n=netz(i),m=mult(i);let e=0;const je={};for(const k in S.o){je[k]=D.la[k].e*LV(S.o[k])*(1+.05*n.deg[k]+(n.loop.has(+k)?.25:0))*m;e+=je[k]}return RZ[i]={...n,je,e}}
-const ein=()=>CI.reduce((a,_,i)=>a+(RZ[i]?RZ[i].e:0),0);
+function rechne(i){const S=G.s[i];if(!S)return null;const D=stadt(i),n=netz(i),m=mult(i);let e=0;const je={};for(const k in S.o){je[k]=D.la[k].e*LV(S.o[k])*(1+.05*n.deg[k]+(n.loop.has(+k)?.25:0))*m;e+=je[k]}S.e=e;S.b=BAL;return RZ[i]={...n,je,e}}
+const ein=()=>{let a=0;for(const s of G.s)if(s)a+=s.e||0;return a};
 const stufPreis=(p,l)=>p.pr*.55*Math.pow(1.38,l);
 const pct=i=>{const s=G.s[i];if(!s)return 0;let l=0;for(const k in s.o)l+=s.o[k];return Math.floor((l+s.w.reduce((a,b)=>a+b,0)*5)/(CI[i].c*MAXL+15)*100)};
 const NA=['','Tsd.','Mio.','Mrd.','Bio.','Brd.','Trio.','Trd.','Quad.'];
@@ -382,7 +401,7 @@ function karte(){const k=$('karte');if(wahl==null||offen){k.hidden=true;return}c
  (l?`<div class="chips"><span class="${N.deg[wahl]?'':'aus'}">${N.deg[wahl]==1?'1 Verbindung':N.deg[wahl]+' Verbindungen'}: +${N.deg[wahl]*5} %</span><span class="${N.loop.has(wahl)?'':'aus'}">${N.loop.has(wahl)?'In Schleife: +25 %':'Noch keine Schleife'}</span></div>`:`<div class="chips"><span class="aus">${nb==1?'1 Nachbar':nb+' Nachbarn'} in Reichweite</span></div>`)+
  (l>=MAXL?'<button class="kauf voll">Höchste Stufe erreicht</button>':l?`<div class="zwei">${knopf('st:'+wahl,stufPreis(p,l),`Stufe ${l+1} für ${eu(stufPreis(p,l))}`)}${knopf('stm:'+wahl,stufPreis(p,l),'Max')}</div>`:knopf('kf:'+wahl,p.pr,'Kaufen für '+eu(p.pr)))}
 let offen=null,tab='meine',sort='e',such='',frage='';
-function zeig(b){offen=b;frage='';such='';$('blatt').hidden=false;const t={laeden:['kiosk','#e23d3d','Läden'],ausbau:['hoch','#2c6fdb','Stadt ausbauen'],index:['buch','#128a80','Index'],neu:['neu','#b8730a','Wiedergeburt'],welt:['welt','#6a48c9','Welt'],opt:['opt','#1f2340','Einstellungen']}[b];
+function zeig(b){offen=b;wland=null;wsel=-1;frage='';such='';$('blatt').hidden=false;const t={laeden:['kiosk','#e23d3d','Läden'],ausbau:['hoch','#2c6fdb','Stadt ausbauen'],index:['buch','#128a80','Index'],neu:['neu','#b8730a','Wiedergeburt'],welt:['welt','#6a48c9','Welt'],opt:['opt','#1f2340','Einstellungen']}[b];
  $('blatt').innerHTML=`<section class="${b=='welt'?'ganz':''}"><div class="kopf"><span class="typ" style="--c:${t[1]}">${ic(t[0])}</span><div><h2>${t[2]}</h2><p id="unt"></p></div><button class="zu" data-a="bzu" aria-label="Schließen">${ic('zu')}</button></div>${b=='welt'?'<div id="welt"></div>':''}<div id="inh"></div></section>`;
  if(b=='welt')weltKarte();blattInhalt();karte()}
 function zuBlatt(){offen=null;$('blatt').hidden=true;$('blatt').innerHTML='';karte()}
@@ -401,37 +420,60 @@ function blattInhalt(){const h=$('inh'),i=G.c,S=G.s[i],C=CI[i],N=RZ[i];if(!h)ret
  if(offen=='neu'){u=`${C.n} · ${S.r} von 5`;const n=anz(S),p=wgPreis(i,S.r);if(S.r>=5)t=`<div class="mal"><span style="color:var(--red)">×32</span></div><p class="mitte">${C.n} hat alle Wiedergeburten erreicht.</p>`;
   else t=`<div class="mal"><span>×${2**S.r}</span><svg class="i" style="width:34px;height:34px"><path d="M4 12h15M13 6l6 6-6 6"/></svg><span>×${2**(S.r+1)}</span></div><p class="mitte">Einkommen in ${C.n}, dauerhaft</p><div class="box"><p><b>Beginnt neu:</b> Läden, Ladenplätze, Wahrzeichen und Ausbau in ${C.n}</p><p><b>Bleibt:</b> deine anderen Städte und dein übriges Geld</p></div><div class="box"><div class="z"><span>Läden</span><b>${n} / ${C.c}</b></div><div class="bar"><i style="width:${n/C.c*100}%"></i></div></div><div class="box"><div class="z"><span>Preis</span><b>${eu(p)}</b></div><div class="bar"><i id="wgb" data-p="${p}" style="width:${Math.min(100,G.m/p*100)}%"></i></div></div>`+
   (n<C.c?`<button class="kauf arm">Es fehlen noch ${C.c-n} Läden</button>`:knopf(frage=='wg'?'wgja':'wg',p,frage=='wg'?`Ja, ${C.n} neu beginnen`:'Wiedergeburt'))}
- if(offen=='welt'){u=`${G.s.filter(Boolean).length} von ${CI.length} Städten · zusammen ${eu(ein())}/s`;t=CI.map((c,k)=>{const s=G.s[k],p=freiPreis(k);return`<div class="zeile">${wzs(c.w[0][0])}<div><b>${c.n}</b><small>${c.l} <span class="st">${'★'.repeat(c.st)}</span></small><small>${s?`<span class="g">${eu(RZ[k].e)}/s</span> · ${pct(k)} % · ×${2**s.r}`:c.c+' Läden, 3 Wahrzeichen'}</small></div>${k==i?'<button class="kauf voll">Du bist hier</button>':s?`<button class="kauf" data-a="reise:${k}">Besuchen</button>`:knopf('reise:'+k,p,eu(p))}</div>`}).join('')}
- if(offen=='opt'){u='Spielversion '+(window.SPIEL_VERSION||'Test');t=`<div class="zeile" style="grid-template-columns:1fr 112px"><div><b>Töne</b><small>Beim Kaufen und Verbessern</small></div><button class="kauf ${G.ton?'':'arm'}" data-a="ton">${G.ton?'An':'Aus'}</button></div><div class="zeile" style="grid-template-columns:1fr 112px"><div><b>Insgesamt verdient</b><small>${eu(G.ges)}</small></div><span></span></div><div class="zeile" style="grid-template-columns:1fr 112px"><div><b>Neues Spiel</b><small>Löscht alle Städte und dein Geld</small></div><button class="kauf" style="background:var(--red);box-shadow:0 3px 0 var(--dred)" data-a="${frage=='weg'?'wegja':'weg'}">${frage=='weg'?'Wirklich?':'Löschen'}</button></div>`}
+ if(offen=='welt'){const m=G.s.filter(Boolean).length;u=`${m} von ${CI.length} Städten · ${eu(ein())}/s`;if(document.activeElement&&document.activeElement.id=='such'){$('unt').textContent=u;$('li').innerHTML=weltListe();return}
+  t=wland?`<div class="such"><button data-a="wzur">Zurück</button><button style="flex:1;text-align:left;font-weight:700" data-a="wort:${wland}">${flag(wland)} ${WELT.L[wland][0]}</button></div><div id="li">${weltListe()}</div>`:`<div class="tabs"><button data-a="wtab:l" class="${wtab=='l'?'an':''}">Alle Länder</button><button data-a="wtab:m" class="${wtab=='m'?'an':''}">Meine Städte (${m})</button></div><div class="such"><input id="such" placeholder="Land oder Stadt" autocomplete="off" value="${esc(such)}">${wtab=='l'?`<button data-a="wsort">${{n:'In der Nähe',p:'Günstigste',a:'A bis Z'}[wsort]}</button>`:''}</div><div id="li">${weltListe()}</div>`}
+ if(offen=='opt'){u='Spielversion '+(window.SPIEL_VERSION||'Test');t=`<div class="zeile" style="grid-template-columns:1fr 112px"><div><b>Töne</b><small>Beim Kaufen und Verbessern</small></div><button class="kauf ${G.ton?'':'arm'}" data-a="ton">${G.ton?'An':'Aus'}</button></div><div class="zeile" style="grid-template-columns:1fr 112px"><div><b>Insgesamt verdient</b><small>${eu(G.ges)}</small></div><span></span></div><div class="zeile" style="grid-template-columns:1fr 112px"><div><b>Neues Spiel</b><small>Löscht alle Städte und dein Geld</small></div><button class="kauf" style="background:var(--red);box-shadow:0 3px 0 var(--dred)" data-a="${frage=='weg'?'wegja':'weg'}">${frage=='weg'?'Wirklich?':'Löschen'}</button></div>`;t+='<p class="leer" style="font-size:14px">Städtedaten: GeoNames (CC BY 4.0). Ländergrenzen: Natural Earth.</p>'}
  $('unt').textContent=u;h.innerHTML=t;h.scrollTop=sc}
-const MY=l=>{const M=q=>Math.log(Math.tan(Math.PI/4+q*Math.PI/360))*180/Math.PI;return(M(76)-M(l))*8};
-function weltKarte(){const w=$('welt'),X=c=>(c.x+180)*8,o=CI.map((c,k)=>k).filter(k=>G.s[k]);
- w.innerHTML=`<svg width="2880" height="1504" viewBox="0 0 2880 1504"><path d="${LAND}" fill="#f7efd9" stroke="#d9c9a0" stroke-width="2"/><polyline points="${o.map(k=>X(CI[k])+','+MY(CI[k].y)).join(' ')}" fill="none" stroke="#e23d3d" stroke-width="4" stroke-dasharray="2 9" stroke-linecap="round"/>${CI.map((c,k)=>{const x=X(c),y=MY(c.y);return`<g data-a="zeile:${k}"><circle cx="${x}" cy="${y}" r="22" fill="transparent"/><circle cx="${x}" cy="${y}" r="${k==G.c?11:8}" fill="${k==G.c?'#ffc53a':G.s[k]?'#e23d3d':'#fff'}" stroke="#1f2340" stroke-width="3"/><text x="${x+c.e[0]*1.2}" y="${y+c.e[1]*.8+5}" text-anchor="${c.e[2]||'start'}">${c.n}</text></g>`}).join('')}</svg>`;
- const c=CI[G.c];w.scrollLeft=X(c)-w.clientWidth/2;w.scrollTop=MY(c.y)-w.clientHeight/2}
-document.addEventListener('input',e=>{if(e.target.id=='such'){such=e.target.value;$('li').innerHTML=liste()}});
+const MM=q=>Math.log(Math.tan(Math.PI/4+q*Math.PI/360))*180/Math.PI,WX=c=>(c.x+180)*12,WY=c=>(MM(76)-MM(c.y))*12;
+let wland=null,wtab='l',wsort='n',WL=null,wc={x:0,y:0,z:1},wm=null;
+function stadtZeile(k){const c=CI[k],s=G.s[k],p=freiPreis(k);return`<div class="zeile"><button data-a="wort:${k}" aria-label="Auf der Weltkarte zeigen">${wzs(c.w[0][0])}</button><div><b>${c.n}</b><small>${flag(c.cc)} ${c.l} <span class="st">${'★'.repeat(c.st)}</span></small><small>${s?`<span class="g">${eu(s.e||0)}/s</span> · ${pct(k)} % · ×${2**s.r}`:c.c+' Läden'}</small></div>${k==G.c?'<button class="kauf voll">Du bist hier</button>':s?`<button class="kauf" data-a="reise:${k}">Besuchen</button>`:knopf('reise:'+k,p,eu(p))}</div>`}
+const nah=(a,b)=>{let d=Math.abs(a.x-b.x);d=Math.min(d,360-d);return Math.hypot(d*Math.cos((a.y+b.y)*Math.PI/360),a.y-b.y)};
+function weltListe(){const q=such.trim().toLowerCase();if(wland)return LK[wland].map(stadtZeile).join('');
+ if(wtab=='m')return G.s.map((s,k)=>s?k:-1).filter(k=>k>=0&&(CI[k].n+' '+CI[k].l).toLowerCase().includes(q)).sort((a,b)=>G.s[b].e-G.s[a].e).map(stadtZeile).join('')||'<p class="leer">Nichts gefunden.</p>';
+ const h=CI[G.c],D=Object.keys(LK).map(cc=>{const L=LK[cc],o=L.filter(k=>G.s[k]).length,f=L.filter(k=>!G.s[k]);return{cc,n:WELT.L[cc][0],z:L.length,o,p:f.length?Math.min(...f.map(freiPreis)):1/0,d:Math.min(...L.map(k=>nah(h,CI[k])))}}).filter(l=>l.n.toLowerCase().includes(q));
+ D.sort(wsort=='a'?(a,b)=>a.n.localeCompare(b.n,'de'):wsort=='p'?(a,b)=>a.p-b.p||a.d-b.d:(a,b)=>a.d-b.d);
+ const st=q.length>1?CI.map((c,k)=>k).filter(k=>CI[k].n.toLowerCase().includes(q)).slice(0,30).map(stadtZeile).join(''):'';
+ return(st+D.map(l=>`<div class="zeile"><span class="fl">${flag(l.cc)}</span><div><b>${l.n}</b><small>${l.o} von ${l.z} ${l.z==1?'Stadt':'Städten'}</small><div class="bar"><i style="width:${l.o/l.z*100}%"></i></div></div><button class="kauf" style="background:var(--ink);box-shadow:0 3px 0 #0c0e25" data-a="wland:${l.cc}">${l.p<1/0?'ab '+eu(l.p):'Ansehen'}</button></div>`).join(''))||'<p class="leer">Nichts gefunden.</p>'}
+function weltKarte(){const w=$('welt');wm=document.createElement('canvas');wm.style.cssText='width:100%;height:100%;display:block;touch-action:none';w.appendChild(wm);if(!WL)WL=Object.entries(WELT.B).map(([k,d])=>[k,new Path2D(d)]);
+ const c=CI[G.c];wc={x:WX(c),y:WY(c),z:.8};const F=new Map();let weg=0,pd=0,pm;
+ const W0=w.clientWidth,H0=w.clientHeight;wm.width=W0*DP;wm.height=H0*DP;
+ const zo=(f,x,y)=>{const o=wc.z;wc.z=Math.max(Math.max(W0/4320,H0/2250),Math.min(9,o*f));const k=1/o-1/wc.z;wc.x+=(x-W0/2)*k;wc.y+=(y-H0/2)*k},pos=e=>{const b=wm.getBoundingClientRect();return[e.clientX-b.left,e.clientY-b.top]};
+ wm.onpointerdown=e=>{try{wm.setPointerCapture(e.pointerId)}catch(x){}F.set(e.pointerId,pos(e));weg=F.size==1?0:99;pd=0};
+ wm.onpointermove=e=>{const p=F.get(e.pointerId);if(!p)return;const n=pos(e),dx=n[0]-p[0],dy=n[1]-p[1];F.set(e.pointerId,n);if(F.size==1){weg+=Math.hypot(dx,dy);if(weg>8){wc.x-=dx/wc.z;wc.y-=dy/wc.z}}else{const[a,b]=[...F.values()],d=Math.hypot(a[0]-b[0],a[1]-b[1]),m=[(a[0]+b[0])/2,(a[1]+b[1])/2];if(pd){zo(d/pd,m[0],m[1]);wc.x-=(m[0]-pm[0])/wc.z;wc.y-=(m[1]-pm[1])/wc.z}pd=d;pm=m}weltAn()};
+ wm.onpointerup=wm.onpointercancel=e=>{const p=pos(e);if(!F.delete(e.pointerId))return;pd=0;if(e.type=='pointerup'&&weg<=8&&!F.size){let b=-1,bd=26;CI.forEach((c,k)=>{const d=Math.hypot((WX(c)-wc.x)*wc.z+W0/2-p[0],(WY(c)-wc.y)*wc.z+H0/2-p[1]);if(d<bd){bd=d;b=k}});if(b>=0)weltWahl(b)}weltAn()};
+ wm.onwheel=e=>{e.preventDefault();zo(Math.exp(-e.deltaY*.0015),...pos(e));weltAn()};weltAn()}
+let wq=0,wsel=-1;const weltAn=()=>{if(!wq)wq=requestAnimationFrame(()=>{wq=0;if(offen=='welt')weltBild()})};
+function weltWahl(k){wsel=k;wland=CI[k].cc;such='';blattInhalt();const z=$('li').children[LK[wland].indexOf(k)];if(z)z.scrollIntoView({block:'center'});weltAn()}
+function weltBild(){const c=wm.getContext('2d'),W0=wm.width/DP,H0=wm.height/DP,z=wc.z;wc.x=Math.max(W0/2/z,Math.min(4320-W0/2/z,wc.x));wc.y=Math.max(H0/2/z,Math.min(2250-H0/2/z,wc.y));
+ c.setTransform(DP,0,0,DP,0,0);c.fillStyle='#8fd0e6';c.fillRect(0,0,W0,H0);c.setTransform(DP*z,0,0,DP*z,DP*(W0/2-wc.x*z),DP*(H0/2-wc.y*z));
+ const o={};G.s.forEach((s,k)=>{if(s)o[CI[k].cc]=(o[CI[k].cc]||0)+1});c.lineJoin='round';c.strokeStyle='#cdb98a';c.lineWidth=1/z;for(const[k,p]of WL){c.fillStyle=k==wland?'#ffe08a':o[k]?'#f6b9a6':'#f7efd9';c.fill(p,'evenodd');c.stroke(p)}
+ c.setTransform(DP,0,0,DP,0,0);const L=[];CI.forEach((q,k)=>{const x=(WX(q)-wc.x)*z+W0/2,y=(WY(q)-wc.y)*z+H0/2;if(x<-20||y<-20||x>W0+20||y>H0+20)return;L.push([k,x,y,(k==G.c?99:0)+(k==wsel?98:0)+(G.s[k]?50:0)+(q.cc==wland?30:0)+q.k])});L.sort((a,b)=>a[3]-b[3]);
+ const r0=Math.max(3.2,Math.min(7,3+z*1.2));for(const[k,x,y]of L){const s=G.s[k],r=k==G.c||k==wsel?r0+3:s?r0+1:r0;c.beginPath();c.arc(x,y,r,0,7);c.fillStyle=k==G.c?'#ffc53a':s?'#e23d3d':'#fff';c.fill();c.strokeStyle='#1f2340';c.lineWidth=k==G.c||k==wsel?3:1.6;c.stroke()}
+ c.font='700 13px Rubik,sans-serif';c.textBaseline='middle';c.textAlign='left';c.lineWidth=4;c.strokeStyle='#fff';c.fillStyle='#1f2340';const B0=[];for(let i=L.length-1;i>=0&&B0.length<26;i--){const[k,x,y]=L[i],t=CI[k].n,w=c.measureText(t).width;for(const bx of[x+r0+5,x-r0-5-w]){const b=[bx-2,y-8,bx+w+2,y+8];if(b[0]<0||b[2]>W0||B0.some(q=>b[0]<q[2]&&b[2]>q[0]&&b[1]<q[3]&&b[3]>q[1]))continue;B0.push(b);c.strokeText(t,bx,y);c.fillText(t,bx,y);break}}}
+document.addEventListener('input',e=>{if(e.target.id=='such'){such=e.target.value;$('li').innerHTML=offen=='welt'?weltListe():liste()}});
 document.addEventListener('click',e=>{if(e.target.id=='blatt'){zuBlatt();return}const b=e.target.closest('[data-a]');if(!b)return;const[a,x]=b.dataset.a.split(':');const vf=frage;frage='';
  ({laeden:()=>zeig(a),ausbau:()=>zeig(a),index:()=>zeig(a),neu:()=>zeig(a),welt:()=>zeig(a),opt:()=>zeig(a),bzu:zuBlatt,kzu(){wahl=null;karte()},
  kf:()=>kaufLaden(+x),st:()=>{if(!stufe(+x))nachher()},stm(){let n=0;while(stufe(+x,1))n++;if(n){ton([587,740,880]);const p=stadt(G.c).la[x];FX.push({x:p.x,y:p.y,t:0,s:'Stufe '+G.s[G.c].o[x]})}nachher()},wz:()=>kaufWz(+x),alle:alleHoch,au:()=>ausbau(x),
  tab(){tab=x;such='';$('inh').scrollTop=0;blattInhalt()},sort(){sort=tab=='kauf'?(sort=='p'?'e':'p'):{e:'s',s:'p',p:'e'}[sort];blattInhalt()},
  hin(){const p=stadt(G.c).la[x];zuBlatt();cam.x=p.x;cam.y=p.y+60/cam.z;cam.z=Math.max(cam.z,.8);grenz();wahl=+x;karte()},hinw(){const w=stadt(G.c).W[x];zuBlatt();cam.x=w[0];cam.y=w[1]+60/cam.z;cam.z=Math.max(cam.z,.8);grenz();wahl='w'+x;karte()},
- wg(){if(G.m<wgPreis(G.c,G.s[G.c].r)){ton([170],.12,'square');return}frage='wg';blattInhalt()},wgja:wieder,reise:()=>reise(+x),zeile(){const z=$('inh').children[x];z&&z.scrollIntoView({behavior:'smooth',block:'center'})},
- ton(){G.ton=G.ton?0:1;sichern();blattInhalt();ton([523])},weg(){frage='weg';blattInhalt()},wegja(){G={m:60,ges:0,c:0,ton:G.ton,s:[neueStadt()].concat(Array(11).fill(null)),tipp:0};for(const k in RZ)delete RZ[k];rechne(0);wahl=null;zuBlatt();heim();nachher();start0()},
+ wg(){if(G.m<wgPreis(G.c,G.s[G.c].r)){ton([170],.12,'square');return}frage='wg';blattInhalt()},wgja:wieder,reise:()=>reise(+x),wland(){wland=x;such='';const L=LK[x].map(k=>CI[k]);wc.x=WX(L[0]);wc.y=WY(L[0]);const xs=L.map(WX),ys=L.map(WY),a=Math.max(...xs)-Math.min(...xs),b2=Math.max(...ys)-Math.min(...ys);if(a<2000){wc.x=(Math.max(...xs)+Math.min(...xs))/2;wc.y=(Math.max(...ys)+Math.min(...ys))/2}const w=$('welt');wc.z=Math.max(.5,Math.min(5,Math.min((w.clientWidth-120)/(a+4),(w.clientHeight-70)/(b2+4))));$('inh').scrollTop=0;blattInhalt();weltAn()},wzur(){wland=null;wsel=-1;blattInhalt();$('inh').scrollTop=0;weltAn()},wtab(){wtab=x;such='';blattInhalt();$('inh').scrollTop=0},wsort(){wsort={n:'p',p:'a',a:'n'}[wsort];blattInhalt();$('inh').scrollTop=0},wort(){if(CI[x]){wsel=+x;wc.x=WX(CI[x]);wc.y=WY(CI[x]);wc.z=Math.max(wc.z,1.6);weltAn()}},
+ ton(){G.ton=G.ton?0:1;sichern();blattInhalt();ton([523])},weg(){frage='weg';blattInhalt()},wegja(){G={m:60,ges:0,c:0,ton:G.ton,s:[neueStadt()].concat(Array(CI.length-1).fill(null)),tipp:0};for(const k in RZ)delete RZ[k];rechne(0);wahl=null;zuBlatt();heim();nachher();start0()},
  upd(){sichern();location.href='ladenreich://neustart'}}[a]||(()=>{}))()});
 window.updateDa=()=>{$('upd').hidden=false};
-window.zurueck=()=>{if(offen){zuBlatt();return true}if(wahl!=null){wahl=null;karte();return true}return false};
+window.zurueck=()=>{if(offen=='welt'&&wland){wland=null;wsel=-1;blattInhalt();weltAn();return true}if(offen){zuBlatt();return true}if(wahl!=null){wahl=null;karte();return true}return false};
 function hud(voll){const e=ein();$('geld').textContent=eu(Math.floor(G.m));$('ps').textContent='+'+eu(e)+' pro Sekunde';
  for(const b of document.querySelectorAll('.kauf[data-p]'))b.classList.toggle('arm',G.m<+b.dataset.p);const w=$('wgb');if(w)w.style.width=Math.min(100,G.m/w.dataset.p*100)+'%';
  if(!voll)return;const i=G.c,S=G.s[i],C=CI[i],h=stunde(i),p=pct(i);nacht=dunkel(h);$('on').textContent=C.n;$('oz').textContent=String(h[0]).padStart(2,'0')+':'+String(h[1]).padStart(2,'0');$('os').textContent=`+${eu(RZ[i].e)}/s · ${p} %`;$('ob').style.width=p+'%';
- const nb=(a,x)=>document.querySelector(`nav [data-a=${a}]`).classList.toggle('neu',!!x);nb('ausbau',Object.entries(ST).some(([k,x])=>S[k]<x.max(i)&&G.m>=x.p(i,S[k])));nb('neu',S.r<5&&anz(S)>=C.c&&G.m>=wgPreis(i,S.r));nb('welt',CI.some((c,k)=>!G.s[k]&&G.m>=freiPreis(k)))}
+ const nb=(a,x)=>document.querySelector(`nav [data-a=${a}]`).classList.toggle('neu',!!x);nb('ausbau',Object.entries(ST).some(([k,x])=>S[k]<x.max(i)&&G.m>=x.p(i,S[k])));nb('neu',S.r<5&&anz(S)>=C.c&&G.m>=wgPreis(i,S.r));let mk=0;G.s.forEach((s,k)=>{if(s)mk=Math.max(mk,CI[k].k)});nb('welt',G.m>=2.5e5*Math.pow(4,Math.min(11,mk+1)-1)&&mk<11)}
 // ---------- Ablauf ----------
 let vor=0,ha=0,hb=0,sv=0;
 function lauf(now){requestAnimationFrame(lauf);const ms=now-vor;if(ms<15)return;vor=now;const dt=Math.min(1,ms/1000),v=ein()*dt;G.m+=v;G.ges+=v;
  if(!finger.size&&(Math.abs(vx)+Math.abs(vy)>.01)){cam.x+=vx*ms/cam.z;cam.y+=vy*ms/cam.z;const q=Math.pow(.994,ms);vx*=q;vy*=q;grenz()}
- if(now-ha>120){ha=now;hud(now-hb>1000);if(now-hb>1000)hb=now}if(now-sv>5000){sv=now;sichern()}
+ if(now-ha>120){ha=now;hud(now-hb>1000);if(now-hb>1000)hb=now}if(warte.length&&!finger.size){const i=warte.pop();if(G.s[i])rechne(i)}if(now-sv>5000){sv=now;sichern()}
  if(offen!='welt')bild(now)}
 function start0(){if(!anz(G.s[0])&&!G.tipp)tipp('Tippe auf einen Laden mit grünem Preisschild und kaufe ihn.')}
 addEventListener('resize',mass);document.addEventListener('visibilitychange',()=>{if(document.hidden)sichern()});addEventListener('pagehide',sichern);
-laden();CI.forEach((c,i)=>{if(G.s[i]){rechne(i)}});mass();heim();hud(true);start0();requestAnimationFrame(t=>{vor=t;lauf(t+16)});
+laden();rechne(G.c);G.s.forEach((s,i)=>{if(s&&s.b!==BAL)warte.push(i)});mass();heim();hud(true);start0();requestAnimationFrame(t=>{vor=t;lauf(t+16)});
 if(document.fonts)document.fonts.ready.then(()=>dirty=true);
 window.spielBereit=true;
 </script></body></html>

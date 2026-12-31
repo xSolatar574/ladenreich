@@ -203,8 +203,8 @@ const LK={};CI.forEach((c,i)=>(LK[c.cc]=LK[c.cc]||[]).push(i));for(const k in LK
 const flag=cc=>String.fromCodePoint(...[...cc].map(c=>127397+c.charCodeAt(0)));
 const MAXL=10,WB=[.15,.25,.4];
 const LV=l=>(1+.4*(l-1))*(l>=10?1.25:1);
-const fK=i=>Math.pow(4,CI[i].k),fE=i=>Math.pow(3.3,CI[i].k);          // Preise und Einkommen je Stadt
-const freiPreis=i=>!i?0:CI[i].k?2.5e5*Math.pow(4,CI[i].k-1):1.2e5;
+const fK=i=>Math.pow(9,CI[i].k),fE=i=>Math.pow(7,CI[i].k);          // Preise und Einkommen je Stadt
+const freiK=k=>k?2.5e5*Math.pow(9,k-1):1.2e5,freiPreis=i=>i?freiK(CI[i].k):0;
 const SLOT=3,START=5;
 const ST={
 sl:{n:'Ladenplätze',i:'platz',c:'#e23d3d',max:i=>Math.ceil((CI[i].c-START)/SLOT),p:(i,l)=>120*Math.pow(2.6,l)*fK(i)},
@@ -299,8 +299,8 @@ function netz(i){ // aktive Verbindungen, Schleifen
  for(const k of rk)for(let[a,b]of[ak[k],[ak[k][1],ak[k][0]]]){if(seen.has(a+'>'+b))continue;const f=[];let g=0;while(!seen.has(a+'>'+b)&&g++<200){seen.add(a+'>'+b);f.push(a);const o=ord[b],n=o[(o.indexOf(a)+o.length-1)%o.length];a=b;b=n}
   let A=0;f.forEach((v,i)=>{const p=D.la[v],q=D.la[f[(i+1)%f.length]];A+=p.x*q.y-q.x*p.y});if(A>1)fl.push(f)}
  return{ak,br,loop,fl,deg:adj.map(a=>a.length)}}
-const RZ={},BAL=3;let warte=[];
-const mult=(i,s=G.s[i])=>(1+.1*s.inc)*(1+.08*s.re)*(1+s.w.reduce((a,x,k)=>a+(x?WB[k]:0),0))*Math.pow(2,s.r);
+const RZ={},BAL=5;let warte=[];
+const mult=(i,s=G.s[i])=>Math.pow(1.07,s.inc)*Math.pow(1.06,s.re)*(1+s.w.reduce((a,x,k)=>a+(x?WB[k]:0),0))*Math.pow(2,s.r);
 function rechne(i){const S=G.s[i];if(!S)return null;const D=stadt(i),n=netz(i),m=mult(i);let e=0;const je={};for(const k in S.o){je[k]=D.la[k].e*LV(S.o[k])*(1+.05*n.deg[k]+(n.loop.has(+k)?.25:0))*m;e+=je[k]}S.e=e;S.b=BAL;return RZ[i]={...n,je,e}}
 // Echter Zuwachs pro Sekunde: Änderung an einer Kopie der Stadt durchrechnen
 function gewinn(i,f){const S=G.s[i],R0=RZ[i];rechne(i);const e=S.e;G.s[i]=JSON.parse(JSON.stringify(S));let d=0;try{f(G.s[i]);d=rechne(i).e-e}finally{G.s[i]=S;RZ[i]=R0}return d}
@@ -308,7 +308,7 @@ const plus=d=>'+'+eu(d)+'/s';
 const ein=()=>{let a=0;for(const s of G.s)if(s)a+=s.e||0;return a};
 const stufPreis=(p,l)=>p.pr*.55*Math.pow(1.38,l);
 const pct=i=>{const s=G.s[i];if(!s)return 0;let l=0;for(const k in s.o)l+=s.o[k];return Math.floor((l+s.w.reduce((a,b)=>a+b,0)*5)/(CI[i].c*MAXL+15)*100)};
-const NA=['','Tsd.','Mio.','Mrd.','Bio.','Brd.','Trio.','Trd.','Quad.'];
+const NA=['','Tsd.','Mio.','Mrd.','Bio.','Brd.','Trio.','Trd.','Quad.','Qrd.'];
 function eu(n,ohne){let k=0,x=n;while(x>=999.5&&k<NA.length-1&&(k||n>=99999.5)){x/=1000;k++}
  const d=k?(x<10?2:x<100?1:0):(n<10&&n%1?1:0);return x.toLocaleString('de-DE',{minimumFractionDigits:k?d:0,maximumFractionDigits:d})+(k?'\u00a0'+NA[k]:'')+(ohne?'':'\u00a0€')}
 // ---------- Aktionen ----------
@@ -419,7 +419,7 @@ function blattInhalt(){const h=$('inh'),i=G.c,S=G.s[i],C=CI[i],N=RZ[i];if(!h)ret
   if(tab=='wz')t+=C.w.map((w,k)=>`<div class="zeile"><button data-a="hinw:${k}" aria-label="Auf der Karte zeigen">${wzs(w[0])}</button><div><b>${w[1]}</b><small>+${WB[k]*100} % für ganz ${C.n}</small>${S.w[k]?'':`<small class="g">${plus(gewinn(i,s=>s.w[k]=1))}</small>`}</div>${S.w[k]?'<button class="kauf voll">Gekauft</button>':knopf('wz:'+k,wzPreis(i,k),eu(wzPreis(i,k)))}</div>`).join('');
   else{const so={e:'Einkommen',s:'Stufe',p:'Preis'};if(document.activeElement&&document.activeElement.id=='such'){$('unt').textContent=u;$('li').innerHTML=liste();return}
    t+=(tab=='meine'&&n?'<button class="kauf alle" data-a="alle">Alle verbessern</button>':'')+`<div class="such"><input id="such" placeholder="Suchen" autocomplete="off" value="${esc(such)}"><button data-a="sort">Nach ${so[tab=='kauf'&&sort=='s'?'e':sort]}</button></div><div id="li">${liste()}</div>`}}
- if(offen=='ausbau'){u='Gilt für alle deine Läden in '+C.n;t=Object.entries(ST).map(([k,x])=>{const l=S[k],m=x.max(i),ef={sl:[(d=>`+${d} ${d==1?'Platz':'Plätze'}`)(Math.min(SLOT,C.c-platz(i))),`Belegt: ${anz(S)} von ${platz(i)}`],inc:[plus(gewinn(i,s=>s.inc++)),`Jetzt +${l*10} %`],re:[plus(gewinn(i,s=>s.re++))+' und mehr Reichweite',`Jetzt +${l*8} %`]}[k];return`<div class="zeile"><span class="typ" style="--c:${x.c}">${ic(x.i)}</span><div><b>${x.n}</b>${l<m?`<small class="g">${ef[0]}</small>`:''}<small>${ef[1]} · Stufe ${l}/${m}</small><div class="bar"><i style="width:${l/m*100}%;background:${x.c}"></i></div></div>${l>=m?'<button class="kauf voll">Max</button>':knopf('au:'+k,x.p(i,l),eu(x.p(i,l)))}</div>`}).join('')}
+ if(offen=='ausbau'){u='Gilt für alle deine Läden in '+C.n;t=Object.entries(ST).map(([k,x])=>{const l=S[k],m=x.max(i),ef={sl:[(d=>`+${d} ${d==1?'Platz':'Plätze'}`)(Math.min(SLOT,C.c-platz(i))),`Belegt: ${anz(S)} von ${platz(i)}`],inc:[plus(gewinn(i,s=>s.inc++)),`Jetzt +${Math.round((1.07**l-1)*100)} %`],re:[plus(gewinn(i,s=>s.re++))+' und mehr Reichweite',`Jetzt +${Math.round((1.06**l-1)*100)} %`]}[k];return`<div class="zeile"><span class="typ" style="--c:${x.c}">${ic(x.i)}</span><div><b>${x.n}</b>${l<m?`<small class="g">${ef[0]}</small>`:''}<small>${ef[1]} · Stufe ${l}/${m}</small><div class="bar"><i style="width:${l/m*100}%;background:${x.c}"></i></div></div>${l>=m?'<button class="kauf voll">Max</button>':knopf('au:'+k,x.p(i,l),eu(x.p(i,l)))}</div>`}).join('')}
  if(offen=='index'){const D=stadt(i);u=C.n+' · '+pct(i)+' % ausgebaut';t='<div class="leg"><span style="--r:#b9713d">Gekauft</span><span style="--r:#a9b0c0">Stufe 5</span><span style="--r:#ffc53a">Stufe 10</span></div><div class="idx">'+TY.map((T,k)=>{const L=D.la.filter(p=>p.t==k),f=m=>L.filter(p=>(S.o[p.i]||0)>=m).length;return`<h3><span>${T[2]}</span><span>${f(1)} / ${L.length}</span></h3><p>Silber ${f(5)} · Gold ${f(10)}</p><ul>${L.map(p=>{const l=S.o[p.i]||0;return`<li class="${l?'':'zu0'}" style="--c:${T[3]};--r:${l>=10?'#ffc53a':l>=5?'#a9b0c0':'#b9713d'}"><i>${ic(T[0])}</i>${p.n}</li>`}).join('')}</ul>`}).join('')+'</div>'}
  if(offen=='neu'){u=`${C.n} · ${S.r} von 5`;const n=anz(S),p=wgPreis(i,S.r);if(S.r>=5)t=`<div class="mal"><span style="color:var(--red)">×32</span></div><p class="mitte">${C.n} hat alle Wiedergeburten erreicht.</p>`;
   else t=`<div class="mal"><span>×${2**S.r}</span><svg class="i" style="width:34px;height:34px"><path d="M4 12h15M13 6l6 6-6 6"/></svg><span>×${2**(S.r+1)}</span></div><p class="mitte">Einkommen in ${C.n}, dauerhaft</p><div class="box"><p><b>Beginnt neu:</b> Läden, Ladenplätze, Wahrzeichen und Ausbau in ${C.n}</p><p><b>Bleibt:</b> deine anderen Städte und dein übriges Geld</p></div><div class="box"><div class="z"><span>Läden</span><b>${n} / ${C.c}</b></div><div class="bar"><i style="width:${n/C.c*100}%"></i></div></div><div class="box"><div class="z"><span>Preis</span><b>${eu(p)}</b></div><div class="bar"><i id="wgb" data-p="${p}" style="width:${Math.min(100,G.m/p*100)}%"></i></div></div>`+
@@ -468,7 +468,7 @@ window.zurueck=()=>{if(offen=='welt'&&wland){wland=null;wsel=-1;blattInhalt();we
 function hud(voll){const e=ein();$('geld').textContent=eu(Math.floor(G.m));$('ps').textContent='+'+eu(e)+' pro Sekunde';
  for(const b of document.querySelectorAll('.kauf[data-p]'))b.classList.toggle('arm',G.m<+b.dataset.p);const w=$('wgb');if(w)w.style.width=Math.min(100,G.m/w.dataset.p*100)+'%';
  if(!voll)return;const i=G.c,S=G.s[i],C=CI[i],h=stunde(i),p=pct(i);nacht=dunkel(h);$('on').textContent=C.n;$('oz').textContent=String(h[0]).padStart(2,'0')+':'+String(h[1]).padStart(2,'0');$('os').textContent=`+${eu(RZ[i].e)}/s · ${p} %`;$('ob').style.width=p+'%';
- const nb=(a,x)=>document.querySelector(`nav [data-a=${a}]`).classList.toggle('neu',!!x);nb('ausbau',Object.entries(ST).some(([k,x])=>S[k]<x.max(i)&&G.m>=x.p(i,S[k])));nb('neu',S.r<5&&anz(S)>=C.c&&G.m>=wgPreis(i,S.r));let mk=0;G.s.forEach((s,k)=>{if(s)mk=Math.max(mk,CI[k].k)});nb('welt',G.m>=2.5e5*Math.pow(4,Math.min(11,mk+1)-1)&&mk<11)}
+ const nb=(a,x)=>document.querySelector(`nav [data-a=${a}]`).classList.toggle('neu',!!x);nb('ausbau',Object.entries(ST).some(([k,x])=>S[k]<x.max(i)&&G.m>=x.p(i,S[k])));nb('neu',S.r<5&&anz(S)>=C.c&&G.m>=wgPreis(i,S.r));let mk=0;G.s.forEach((s,k)=>{if(s)mk=Math.max(mk,CI[k].k)});nb('welt',mk<11&&G.m>=freiK(mk+1))}
 // ---------- Ablauf ----------
 let vor=0,ha=0,hb=0,sv=0;
 function lauf(now){requestAnimationFrame(lauf);const ms=now-vor;if(ms<15)return;vor=now;const dt=Math.min(1,ms/1000),v=ein()*dt;G.m+=v;G.ges+=v;

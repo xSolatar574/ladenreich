@@ -21,7 +21,7 @@ header::after{content:"";position:absolute;left:0;right:0;top:calc(100% - 1px);h
 .kasse div{flex:1}
 #geld{font-weight:900;font-size:31px;line-height:1.1;letter-spacing:-.5px;white-space:nowrap;font-variant-numeric:tabular-nums}
 #ps{font-weight:500;font-size:15px;opacity:.95;font-variant-numeric:tabular-nums}
-.rund{width:46px;height:46px;border-radius:50%;display:grid;place-items:center;background:var(--dred);color:#fff;pointer-events:auto}
+.rund{position:relative;flex:none;width:46px;height:46px;border-radius:50%;display:grid;place-items:center;background:var(--dred);color:#fff;pointer-events:auto}
 #ort{position:absolute;left:12px;top:calc(var(--t) + 92px);background:#fff;border-radius:16px;padding:8px 14px;display:block;text-align:left;box-shadow:0 3px 0 rgba(31,35,64,.25);min-width:170px;max-width:calc(100vw - 24px)}
 #ort b{font-weight:700;font-size:18px;display:flex;justify-content:space-between;gap:14px}
 #ort b span{font-weight:500;color:var(--mut);font-variant-numeric:tabular-nums}
@@ -32,6 +32,16 @@ nav button{display:grid;justify-items:center;gap:3px;font-size:13px;font-weight:
 nav button span{width:46px;height:36px;border-radius:12px;display:grid;place-items:center;color:#fff;background:var(--c)}
 nav button.neu::after{content:"";position:absolute;top:1px;left:calc(50% + 15px);width:13px;height:13px;border-radius:50%;background:var(--gold);border:2px solid #fff}
 nav button:active span,.kauf:active{transform:translateY(2px)}
+#frk.neu::after{content:"";position:absolute;top:0;right:0;width:14px;height:14px;border-radius:50%;background:var(--gold);border:2px solid #fff}
+.box input{width:100%;background:#fff;border-radius:13px;padding:0 13px;min-height:48px;font-size:17px;user-select:text;-webkit-user-select:text;margin:4px 0 10px}
+.code{font-weight:900;font-size:34px;letter-spacing:3px;line-height:1.1;user-select:all;-webkit-user-select:all}
+.fz{display:grid;grid-template-columns:30px minmax(0,1fr) auto;gap:10px;align-items:center;width:100%;text-align:left;padding:12px 2px;border-bottom:2px solid var(--soft);min-height:64px}
+.fz>i{font-style:normal;font-weight:900;font-size:20px;color:var(--mut);text-align:center}.fz.ich>i,.fz.ich b{color:var(--red)}
+.fz b{display:block;font-weight:700;overflow-wrap:anywhere}.fz small{font-size:14px;color:var(--mut)}.fz strong{font-weight:700;color:var(--okd);white-space:nowrap}
+.fd{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;padding:10px 0 14px;border-bottom:2px solid var(--soft)}.fd div{background:var(--soft);border-radius:12px;padding:7px 11px;font-size:14px;color:var(--mut)}.fd div b{display:block;color:var(--ink);font-size:17px}.fd button{grid-column:1/-1}
+.kauf.rot{background:var(--red);box-shadow:0 3px 0 var(--dred)}.kauf.hell{background:var(--ink);box-shadow:0 3px 0 #0c0e25}
+.paar{display:flex;gap:7px}.paar .kauf{padding:4px 10px;width:auto;min-height:44px;font-size:14px;border-radius:12px}
+#inh h3{font-size:17px;margin:18px 0 4px}
 /* Karte zum Laden */
 #karte{position:absolute;left:10px;right:10px;bottom:calc(var(--b) + 84px);background:#fff;border-radius:22px;padding:14px;box-shadow:0 5px 0 rgba(31,35,64,.28);max-width:480px;margin:auto}
 .kopf{display:flex;gap:12px;align-items:center}
@@ -91,6 +101,7 @@ nav button:active span,.kauf:active{transform:translateY(2px)}
 </style></head><body>
 <canvas id="k" aria-label="Stadtkarte"></canvas>
 <header><div class="kasse"><div><div id="geld">0 €</div><span id="ps"></span></div>
+<button class="rund" id="frk" data-a="fr" aria-label="Freunde"><svg class="i"><use href="#i-fr"/></svg></button>
 <button class="rund" data-a="opt" aria-label="Einstellungen"><svg class="i"><use href="#i-opt"/></svg></button></div></header>
 <button id="ort" data-a="welt"><b><u id="on" style="text-decoration:none;overflow:hidden;text-overflow:ellipsis;white-space:nowrap"></u><span id="oz"></span></b><small id="os"></small><div class="bar"><i id="ob"></i></div></button>
 <div id="hin" hidden><div></div></div>
@@ -117,7 +128,7 @@ resto:'M7 3v18M4 3v5a3 3 0 0 0 6 0V3M17 21V3c-3 2-4 5-4 10h4',
 mode:'M8 4l-5 4 2.500 4L7 11v9h10v-9l1.500 1L21 8l-5-4a4 4 0 0 1-8 0z',
 hotel:'M3 19V6M3 16h18v3M21 16v-3a3 3 0 0 0-3-3h-8v6M6.500 11.500h.01',
 bank:'M3 9l9-5 9 5zM5 9v8M10 9v8M14 9v8M19 9v8M3 20h18',
-opt:'M4 7h9M19 7h1M4 17h1M11 17h9M16 4.500v5M8 14.500v5',hoch:'M12 20V5M5 12l7-7 7 7',buch:'M5 4h12a2 2 0 0 1 2 2v14H7a2 2 0 0 1-2-2zM9 8h6M9 12h6',
+fr:'M9 11a4 4 0 1 0 0-8a4 4 0 1 0 0 8M2 21v-2a5 5 0 0 1 5-5h4a5 5 0 0 1 5 5v2M16 3.500a4 4 0 0 1 0 7M18 14.500a5 5 0 0 1 4 4.500v2',opt:'M4 7h9M19 7h1M4 17h1M11 17h9M16 4.500v5M8 14.500v5',hoch:'M12 20V5M5 12l7-7 7 7',buch:'M5 4h12a2 2 0 0 1 2 2v14H7a2 2 0 0 1-2-2zM9 8h6M9 12h6',
 neu:'M4 11a8 8 0 0 1 14-4l2 2M20 4v5h-5M20 13a8 8 0 0 1-14 4l-2-2M4 20v-5h5',welt:'M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18M3 12h18M12 3c-5 5-5 13 0 18M12 3c5 5 5 13 0 18',
 zu:'M6 6l12 12M18 6L6 18',platz:'M4 20V9l8-5 8 5v11zM12 11v6M9 14h6',geld:'M4 18l5-6 4 3 7-9M15 6h5v5',netz:'M6 9a3 3 0 1 0 0-6a3 3 0 1 0 0 6M18 21a3 3 0 1 0 0-6a3 3 0 1 0 0 6M8 8l8 8'};
 document.body.insertAdjacentHTML('afterbegin','<svg width="0" height="0" style="position:absolute">'+Object.entries(IC).map(([k,d])=>`<symbol id="i-${k}" viewBox="0 0 24 24"><path d="${d}"/></symbol>`).join('')+'</svg>');
@@ -405,9 +416,9 @@ function karte(){const k=$('karte');if(wahl==null||offen){k.hidden=true;return}c
  (l?`<div class="chips"><span class="${N.deg[wahl]?'':'aus'}">${N.deg[wahl]==1?'1 Verbindung':N.deg[wahl]+' Verbindungen'}: +${N.deg[wahl]*5} %</span><span class="${N.loop.has(wahl)?'':'aus'}">${N.loop.has(wahl)?'In Schleife: +25 %':'Noch keine Schleife'}</span></div>`:`<div class="chips"><span class="aus">${nb==1?'1 Nachbar':nb+' Nachbarn'} in Reichweite</span></div>`)+
  (l>=MAXL?'<button class="kauf voll">Höchste Stufe erreicht</button>':l?`<div class="zwei">${knopf('st:'+wahl,stufPreis(p,l),`Stufe ${l+1} für ${eu(stufPreis(p,l))}`)}${knopf('stm:'+wahl,stufPreis(p,l),'Max')}</div>`:knopf('kf:'+wahl,p.pr,'Kaufen für '+eu(p.pr)))}
 let offen=null,tab='meine',sort='e',such='',frage='';
-function zeig(b){offen=b;wland=null;wsel=-1;frage='';such='';$('blatt').hidden=false;const t={laeden:['kiosk','#e23d3d','Läden'],ausbau:['hoch','#2c6fdb','Stadt ausbauen'],index:['buch','#128a80','Index'],neu:['neu','#b8730a','Wiedergeburt'],welt:['welt','#6a48c9','Welt'],opt:['opt','#1f2340','Einstellungen']}[b];
+function zeig(b){offen=b;wland=null;wsel=-1;frage='';such='';$('blatt').hidden=false;const t={laeden:['kiosk','#e23d3d','Läden'],ausbau:['hoch','#2c6fdb','Stadt ausbauen'],index:['buch','#128a80','Index'],neu:['neu','#b8730a','Wiedergeburt'],welt:['welt','#6a48c9','Welt'],opt:['opt','#1f2340','Einstellungen'],fr:['fr','#d0476f','Freunde']}[b];
  $('blatt').innerHTML=`<section class="${b=='welt'?'ganz':''}"><div class="kopf"><span class="typ" style="--c:${t[1]}">${ic(t[0])}</span><div><h2>${t[2]}</h2><p id="unt"></p></div><button class="zu" data-a="bzu" aria-label="Schließen">${ic('zu')}</button></div>${b=='welt'?'<div id="welt"></div>':''}<div id="inh"></div></section>`;
- if(b=='welt')weltKarte();blattInhalt();karte()}
+ if(b=='welt')weltKarte();if(b=='fr'){fAuf=null;fMeld='';fLaden()}blattInhalt();karte()}
 function zuBlatt(){offen=null;$('blatt').hidden=true;$('blatt').innerHTML='';karte()}
 const esc=s=>s.replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';');
 function liste(){const i=G.c,S=G.s[i],D=stadt(i),N=RZ[i],q=such.toLowerCase();let L=D.la.filter(p=>(!S.o[p.i])==(tab=='kauf')&&(p.n+' '+TY[p.t][1]+' '+p.v).toLowerCase().includes(q));
@@ -426,6 +437,7 @@ function blattInhalt(){const h=$('inh'),i=G.c,S=G.s[i],C=CI[i],N=RZ[i];if(!h)ret
   (n<C.c?`<button class="kauf arm">Es fehlen noch ${C.c-n} Läden</button>`:knopf(frage=='wg'?'wgja':'wg',p,frage=='wg'?`Ja, ${C.n} neu beginnen`:'Wiedergeburt'))}
  if(offen=='welt'){const m=G.s.filter(Boolean).length;u=`${m} von ${CI.length} Städten · ${eu(ein())}/s`;if(document.activeElement&&document.activeElement.id=='such'){$('unt').textContent=u;$('li').innerHTML=weltListe();return}
   t=wland?`<div class="such"><button data-a="wzur">Zurück</button><button style="flex:1;text-align:left;font-weight:700" data-a="wort:${wland}">${flag(wland)} ${WELT.L[wland][0]}</button></div><div id="li">${weltListe()}</div>`:`<div class="tabs"><button data-a="wtab:l" class="${wtab=='l'?'an':''}">Alle Länder</button><button data-a="wtab:m" class="${wtab=='m'?'an':''}">Meine Städte (${m})</button></div><div class="such"><input id="such" placeholder="Land oder Stadt" autocomplete="off" value="${esc(such)}">${wtab=='l'?`<button data-a="wsort">${{n:'In der Nähe',p:'Günstigste',a:'A bis Z'}[wsort]}</button>`:''}</div><div id="li">${weltListe()}</div>`}
+ if(offen=='fr'){u=G.f?'Hallo '+G.f.n:'Vergleiche dich mit Freunden';const e=document.activeElement;if(e&&h.contains(e)&&e.tagName=='INPUT'&&!fNeu)return;fNeu=0;t=freundeInhalt()}
  if(offen=='opt'){u='Spielversion '+(window.SPIEL_VERSION||'Test');t=`<div class="zeile" style="grid-template-columns:1fr 112px"><div><b>Töne</b><small>Beim Kaufen und Verbessern</small></div><button class="kauf ${G.ton?'':'arm'}" data-a="ton">${G.ton?'An':'Aus'}</button></div><div class="zeile" style="grid-template-columns:1fr 112px"><div><b>Insgesamt verdient</b><small>${eu(G.ges)}</small></div><span></span></div><div class="zeile" style="grid-template-columns:1fr 112px"><div><b>Neues Spiel</b><small>Löscht alle Städte und dein Geld</small></div><button class="kauf" style="background:var(--red);box-shadow:0 3px 0 var(--dred)" data-a="${frage=='weg'?'wegja':'weg'}">${frage=='weg'?'Wirklich?':'Löschen'}</button></div>`;t+='<p class="leer" style="font-size:14px">Städtedaten: GeoNames (CC BY 4.0). Ländergrenzen: Natural Earth.</p>'}
  $('unt').textContent=u;h.innerHTML=t;h.scrollTop=sc}
 const MM=q=>Math.log(Math.tan(Math.PI/4+q*Math.PI/360))*180/Math.PI,WX=c=>(c.x+180)*12,WY=c=>(MM(76)-MM(c.y))*12;
@@ -456,12 +468,13 @@ function weltBild(){const c=wm.getContext('2d'),W0=wm.width/DP,H0=wm.height/DP,z
  c.font='700 13px Rubik,sans-serif';c.textBaseline='middle';c.textAlign='left';c.lineWidth=4;c.strokeStyle='#fff';c.fillStyle='#1f2340';const B0=[];for(let i=L.length-1;i>=0&&B0.length<26;i--){const[k,x,y]=L[i],t=CI[k].n,w=c.measureText(t).width;for(const bx of[x+r0+5,x-r0-5-w]){const b=[bx-2,y-8,bx+w+2,y+8];if(b[0]<0||b[2]>W0||B0.some(q=>b[0]<q[2]&&b[2]>q[0]&&b[1]<q[3]&&b[3]>q[1]))continue;B0.push(b);c.strokeText(t,bx,y);c.fillText(t,bx,y);break}}}
 document.addEventListener('input',e=>{if(e.target.id=='such'){such=e.target.value;$('li').innerHTML=offen=='welt'?weltListe():liste()}});
 document.addEventListener('click',e=>{if(e.target.id=='blatt'){zuBlatt();return}const b=e.target.closest('[data-a]');if(!b)return;const[a,x]=b.dataset.a.split(':');const vf=frage;frage='';
- ({laeden:()=>zeig(a),ausbau:()=>zeig(a),index:()=>zeig(a),neu:()=>zeig(a),welt:()=>zeig(a),opt:()=>zeig(a),bzu:zuBlatt,kzu(){wahl=null;karte()},
+ ({laeden:()=>zeig(a),ausbau:()=>zeig(a),index:()=>zeig(a),neu:()=>zeig(a),welt:()=>zeig(a),opt:()=>zeig(a),fr:()=>zeig(a),bzu:zuBlatt,kzu(){wahl=null;karte()},
  kf:()=>kaufLaden(+x),st:()=>{if(!stufe(+x))nachher()},stm(){let n=0;while(stufe(+x,1))n++;if(n){ton([587,740,880]);const p=stadt(G.c).la[x];FX.push({x:p.x,y:p.y,t:0,s:'Stufe '+G.s[G.c].o[x]})}nachher()},wz:()=>kaufWz(+x),alle:alleHoch,au:()=>ausbau(x),
  tab(){tab=x;such='';$('inh').scrollTop=0;blattInhalt()},sort(){sort=tab=='kauf'?(sort=='p'?'e':'p'):{e:'s',s:'p',p:'e'}[sort];blattInhalt()},
  hin(){const p=stadt(G.c).la[x];zuBlatt();cam.x=p.x;cam.y=p.y+60/cam.z;cam.z=Math.max(cam.z,.8);grenz();wahl=+x;karte()},hinw(){const w=stadt(G.c).W[x];zuBlatt();cam.x=w[0];cam.y=w[1]+60/cam.z;cam.z=Math.max(cam.z,.8);grenz();wahl='w'+x;karte()},
  wg(){if(G.m<wgPreis(G.c,G.s[G.c].r)){ton([170],.12,'square');return}frage='wg';blattInhalt()},wgja:wieder,reise:()=>reise(+x),wland(){wland=x;such='';const L=LK[x].map(k=>CI[k]);wc.x=WX(L[0]);wc.y=WY(L[0]);const xs=L.map(WX),ys=L.map(WY),a=Math.max(...xs)-Math.min(...xs),b2=Math.max(...ys)-Math.min(...ys);if(a<2000){wc.x=(Math.max(...xs)+Math.min(...xs))/2;wc.y=(Math.max(...ys)+Math.min(...ys))/2}const w=$('welt');wc.z=Math.max(.5,Math.min(5,Math.min((w.clientWidth-120)/(a+4),(w.clientHeight-70)/(b2+4))));$('inh').scrollTop=0;blattInhalt();weltAn()},wzur(){wland=null;wsel=-1;blattInhalt();$('inh').scrollTop=0;weltAn()},wtab(){wtab=x;such='';blattInhalt();$('inh').scrollTop=0},wsort(){wsort={n:'p',p:'a',a:'n'}[wsort];blattInhalt();$('inh').scrollTop=0},wort(){if(CI[x]){wsel=+x;wc.x=WX(CI[x]);wc.y=WY(CI[x]);wc.z=Math.max(wc.z,1.6);weltAn()}},
- ton(){G.ton=G.ton?0:1;sichern();blattInhalt();ton([523])},weg(){frage='weg';blattInhalt()},wegja(){G={m:60,ges:0,c:0,ton:G.ton,s:[neueStadt()].concat(Array(CI.length-1).fill(null)),tipp:0};for(const k in RZ)delete RZ[k];rechne(0);wahl=null;zuBlatt();heim();nachher();start0()},
+ ton(){G.ton=G.ton?0:1;sichern();blattInhalt();ton([523])},weg(){frage='weg';blattInhalt()},fan:()=>fAnlegen($('fname').value),fkopie:fKopie,fsend:()=>fSenden($('fcode').value),fja:()=>fAntwort(x,1),fnein:()=>fAntwort(x,0),fweg:()=>fZurueck(x),fauf(){fAuf=fAuf==x?null:x;fFrag='';blattInhalt()},fraus(){if(vf!='r'+x){frage='r'+x;blattInhalt()}else fRaus(x)},fsort(){fSort=fSort=='e'?'st':'e';blattInhalt()},fakt:()=>fLaden(),floe(){if(vf!='floe'){frage='floe';blattInhalt()}else fLoeschen()},
+ wegja(){G={f:G.f,m:60,ges:0,c:0,ton:G.ton,s:[neueStadt()].concat(Array(CI.length-1).fill(null)),tipp:0};for(const k in RZ)delete RZ[k];rechne(0);wahl=null;zuBlatt();heim();nachher();start0()},
  upd(){sichern();location.href='ladenreich://neustart'}}[a]||(()=>{}))()});
 window.updateDa=()=>{$('upd').hidden=false};
 window.zurueck=()=>{if(offen=='welt'&&wland){wland=null;wsel=-1;blattInhalt();weltAn();return true}if(offen){zuBlatt();return true}if(wahl!=null){wahl=null;karte();return true}return false};
@@ -469,6 +482,56 @@ function hud(voll){const e=ein();$('geld').textContent=eu(Math.floor(G.m));$('ps
  for(const b of document.querySelectorAll('.kauf[data-p]'))b.classList.toggle('arm',G.m<+b.dataset.p);const w=$('wgb');if(w)w.style.width=Math.min(100,G.m/w.dataset.p*100)+'%';
  if(!voll)return;const i=G.c,S=G.s[i],C=CI[i],h=stunde(i),p=pct(i);nacht=dunkel(h);$('on').textContent=C.n;$('oz').textContent=String(h[0]).padStart(2,'0')+':'+String(h[1]).padStart(2,'0');$('os').textContent=`+${eu(RZ[i].e)}/s · ${p} %`;$('ob').style.width=p+'%';
  const nb=(a,x)=>document.querySelector(`nav [data-a=${a}]`).classList.toggle('neu',!!x);nb('ausbau',Object.entries(ST).some(([k,x])=>S[k]<x.max(i)&&G.m>=x.p(i,S[k])));nb('neu',S.r<5&&anz(S)>=C.c&&G.m>=wgPreis(i,S.r));let mk=0;G.s.forEach((s,k)=>{if(s)mk=Math.max(mk,CI[k].k)});nb('welt',mk<11&&G.m>=freiK(mk+1))}
+// ---------- Freunde (Firebase Realtime Database über REST) ----------
+const FB={k:'AIzaSyBLq6kM48TjzNjEeRrjhaZTbHRZxJTQRXg',db:'https://ladenreich-default-rtdb.europe-west1.firebasedatabase.app/'};
+let fTok='',fBis=0,fAnm=null,fL=null,fAuf=null,fSort='e',fMeld='',fNeu=0,fBusy=0,fFrag='';
+const JETZT={'.sv':'timestamp'};
+async function fHol(url,o={}){const c=new AbortController(),t=setTimeout(()=>c.abort(),12000);try{const r=await fetch(url,{...o,signal:c.signal});let j=null;try{j=await r.json()}catch(e){}if(!r.ok){const e=new Error((j&&j.error&&(j.error.message||j.error))||r.status);e.s=r.status;throw e}return j}finally{clearTimeout(t)}}
+// Anmeldung ohne Konto: einmal anonym, danach mit dem gespeicherten Schlüssel erneuern
+function fToken(){if(fTok&&Date.now()<fBis)return Promise.resolve(fTok);if(!fAnm)fAnm=(async()=>{if(G.fk){const j=await fHol('https://securetoken.googleapis.com/v1/token?key='+FB.k,{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:'grant_type=refresh_token&refresh_token='+encodeURIComponent(G.fk.r)});G.fk={u:j.user_id,r:j.refresh_token};fTok=j.id_token;fBis=Date.now()+(j.expires_in-120)*1000}
+ else{const j=await fHol('https://identitytoolkit.googleapis.com/v1/accounts:signUp?key='+FB.k,{method:'POST',headers:{'Content-Type':'application/json'},body:'{"returnSecureToken":true}'});G.fk={u:j.localId,r:j.refreshToken};fTok=j.idToken;fBis=Date.now()+(j.expiresIn-120)*1000}sichern();return fTok})().finally(()=>fAnm=null);return fAnm}
+async function db(m,p,d){const t=await fToken();return fHol(FB.db+p+'.json?auth='+t,d===undefined?{method:m}:{method:m,body:JSON.stringify(d)})}
+const fFehler=e=>e.s==401||e.s==403?'Das wurde abgelehnt. Versuch es bitte noch einmal.':e.s?'Der Server meldet einen Fehler ('+e.message+').':'Keine Verbindung. Prüfe dein Internet.';
+function meineStat(){const L=G.s.map((s,k)=>s?k:-1).filter(k=>k>=0),S=L.map(k=>G.s[k]),z=n=>Math.max(0,Math.round(n)||0);return{e:z(ein()),m:z(G.m),ges:z(G.ges),st:L.length,la:new Set(L.map(k=>CI[k].cc)).size,lad:S.reduce((a,s)=>a+anz(s),0),wz:S.reduce((a,s)=>a+s.w.reduce((x,y)=>x+y,0),0),wg:S.reduce((a,s)=>a+s.r,0)}}
+const fPush=()=>db('PUT','stat/'+G.fk.u,{...meineStat(),t:JETZT});
+const ABC='ABCDEFGHJKLMNPQRSTUVWXYZ23456789',cZeig=c=>c.slice(0,3)+'-'+c.slice(3);
+function fMal(m){fMeld=m||'';if(offen=='fr')blattInhalt()}
+async function fTu(f){if(fBusy)return;fBusy=1;fMal();try{await f()}catch(e){fMeld=fFehler(e)}fBusy=0;fMal(fMeld)}
+const fAnlegen=n=>fTu(async()=>{n=n.trim().replace(/\s+/g,' ');if(n.length<2||n.length>16){fMeld='Der Name braucht 2 bis 16 Zeichen.';return}
+ await fToken();await db('PUT','profil/'+G.fk.u,{n});let c;for(let i=0;;i++){const b=crypto.getRandomValues(new Uint8Array(6));c=[...b].map(x=>ABC[x%32]).join('');try{await db('PUT','codes/'+c,G.fk.u);break}catch(e){if(i>3||!e.s)throw e}}
+ G.f={n,c,g:{}};fNeu=1;sichern();await fPush();await fAbruf()});
+function fKopie(){const t=cZeig(G.f.c),a=document.createElement('textarea');a.value=t;a.style.cssText='position:fixed;opacity:0';document.body.appendChild(a);a.select();let ok=false;try{ok=document.execCommand('copy')}catch(e){}a.remove();if(!ok&&navigator.clipboard)navigator.clipboard.writeText(t).then(()=>fMal('Code kopiert.'),()=>fMal('Halte den Code gedrückt, um ihn zu kopieren.'));else fMal(ok?'Code kopiert.':'Halte den Code gedrückt, um ihn zu kopieren.')}
+const fSenden=c=>fTu(async()=>{c=c.toUpperCase().replace(/[^A-Z0-9]/g,'');fNeu=1;if(c.length!=6){fMeld='Ein Code hat 6 Zeichen, zum Beispiel K7P-4XM.';return}if(c==G.f.c){fMeld='Das ist dein eigener Code.';return}
+ const u=await db('GET','codes/'+c);if(!u){fMeld='Diesen Code gibt es nicht.';return}const p=await db('GET','profil/'+u),n=p?p.n:'Spieler';if(fL&&fL.fr.some(f=>f.u==u)){fMeld='Ihr seid schon befreundet.';return}
+ if(await db('GET','anfragen/'+G.fk.u+'/'+u)){await fVerbinde(u);fMeld='Du und '+n+' seid jetzt befreundet.';await fAbruf();return}
+ await db('PUT','anfragen/'+u+'/'+G.fk.u,JETZT);G.f.g[u]=n;sichern();fMeld='Anfrage an '+n+' gesendet.'});
+const fVerbinde=u=>{const i=G.fk.u;return db('PATCH','',{['freunde/'+i+'/'+u]:true,['freunde/'+u+'/'+i]:true,['anfragen/'+i+'/'+u]:null})};
+const fAntwort=(u,ja)=>fTu(async()=>{const a=fL.an.find(x=>x.u==u);if(ja)await fVerbinde(u);else await db('DELETE','anfragen/'+G.fk.u+'/'+u);fMeld=ja?'Du und '+a.n+' seid jetzt befreundet.':'Anfrage abgelehnt.';await fAbruf()});
+const fZurueck=u=>fTu(async()=>{await db('DELETE','anfragen/'+u+'/'+G.fk.u);delete G.f.g[u];sichern();fMeld='Anfrage zurückgezogen.'});
+const fRaus=u=>fTu(async()=>{const i=G.fk.u;await db('PATCH','',{['freunde/'+i+'/'+u]:null,['freunde/'+u+'/'+i]:null});fAuf=null;fMeld='Freund entfernt.';await fAbruf()});
+const fLoeschen=()=>fTu(async()=>{const i=G.fk.u,fr=await db('GET','freunde/'+i)||{},an=await db('GET','anfragen/'+i)||{},w={};for(const u in fr){w['freunde/'+i+'/'+u]=null;w['freunde/'+u+'/'+i]=null}for(const u in an)w['anfragen/'+i+'/'+u]=null;for(const u in G.f.g)w['anfragen/'+u+'/'+i]=null;w['stat/'+i]=null;w['profil/'+i]=null;w['codes/'+G.f.c]=null;await db('PATCH','',w);
+ try{await fHol('https://identitytoolkit.googleapis.com/v1/accounts:delete?key='+FB.k,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({idToken:fTok})})}catch(e){}delete G.f;delete G.fk;fTok='';fL=null;sichern();fPunkt();fMeld='Dein Profil ist gelöscht.'});
+async function fAbruf(){const i=G.fk.u,name=async u=>{const p=await db('GET','profil/'+u);return p&&p.n?String(p.n):'Spieler'},[fr,an]=await Promise.all([db('GET','freunde/'+i),db('GET','anfragen/'+i)]);
+ const F=await Promise.all(Object.keys(fr||{}).map(async u=>{const[n,s]=await Promise.all([name(u),db('GET','stat/'+u).catch(()=>null)]);return{u,n,s}})),A=await Promise.all(Object.keys(an||{}).map(async u=>({u,n:await name(u)})));
+ fL={fr:F,an:A,t:Date.now()};let g=0;for(const u of Object.keys(G.f.g))if(F.some(f=>f.u==u)||!(await db('GET','anfragen/'+u+'/'+i))){delete G.f.g[u];g=1}if(g)sichern();fPunkt()}
+function fPunkt(){$('frk').classList.toggle('neu',!!(fL&&fL.an.length))}
+function fLaden(){if(!G.f)return;fTu(async()=>{await fPush();await fAbruf()})}
+async function fTakt(){if(!G.f||document.hidden||fBusy)return;try{await fPush();const n=fL?fL.an.length:0;await fAbruf();if(fL.an.length>n)tipp(fL.an[fL.an.length-1].n+' möchte mit dir befreundet sein.');if(offen=='fr'&&!frage)blattInhalt()}catch(e){}}
+const fZeit=t=>{const m=(Date.now()-t)/60000;return m<5?'online':m<60?'vor '+Math.round(m)+' Min.':m<1440?'vor '+Math.round(m/60)+' Std.':m<2880?'gestern':'vor '+Math.floor(m/1440)+' Tagen'};
+const nz=v=>typeof v=='number'&&isFinite(v)?v:0;
+function freundeInhalt(){const meld=fMeld?`<div class="box" role="status" style="background:#fff1c9">${esc(fMeld)}</div>`:'';
+ if(!G.f)return meld+`<div class="box"><p><b>Dein Spielername</b></p><input id="fname" maxlength="16" autocomplete="off" placeholder="2 bis 16 Zeichen"><button class="kauf" data-a="fan">${fBusy?'Einen Moment …':'Profil anlegen'}</button></div><p class="leer" style="font-size:15px;padding:6px 10px">Du bekommst einen Code, den du Freunden schickst. Nur bestätigte Freunde sehen dein Geld, dein Einkommen, deine Städte und wann du zuletzt gespielt hast. Deinen Namen sieht jeder, der deinen Code eingibt.</p>`;
+ const i=G.fk.u,L=[...(fL?fL.fr:[]),{u:i,n:G.f.n,s:{...meineStat(),t:Date.now()},ich:1}].sort((a,b)=>nz(b.s&&b.s[fSort])-nz(a.s&&a.s[fSort])||nz(b.s&&b.s.e)-nz(a.s&&a.s.e)),g=Object.entries(G.f.g);
+ return meld+`<div class="box"><div class="z" style="align-items:center"><div><p>Dein Freundescode</p><p class="code">${cZeig(G.f.c)}</p></div><button class="kauf hell" style="width:auto;padding:8px 16px" data-a="fkopie">Kopieren</button></div></div>
+ <div class="such"><input id="fcode" maxlength="9" autocomplete="off" autocapitalize="characters" placeholder="Code eines Freundes"><button data-a="fsend" style="background:var(--ok);color:#fff;font-weight:700">Anfragen</button></div>`+
+ (fL&&fL.an.length?`<h3>Anfragen an dich</h3>`+fL.an.map(a=>`<div class="fz"><i>${ic('fr')}</i><div><b>${esc(a.n)}</b></div><div class="paar"><button class="kauf" data-a="fja:${a.u}">Annehmen</button><button class="kauf rot" data-a="fnein:${a.u}">Nein</button></div></div>`).join(''):'')+
+ (g.length?`<h3>Gesendete Anfragen</h3>`+g.map(([u,n])=>`<div class="fz"><i>${ic('fr')}</i><div><b>${esc(n)}</b><small>wartet auf Antwort</small></div><div class="paar"><button class="kauf hell" data-a="fweg:${u}">Zurückziehen</button></div></div>`).join(''):'')+
+ `<div class="z" style="display:flex;justify-content:space-between;align-items:center;margin-top:14px"><h3 style="margin:0">Rangliste</h3><div class="such" style="margin:0"><button data-a="fsort">Nach ${fSort=='e'?'Einkommen':'Städten'}</button><button data-a="fakt">${fBusy?'Lädt …':'Neu laden'}</button></div></div>`+
+ L.map((f,k)=>{const s=f.s||{};return`<button class="fz ${f.ich?'ich':''}" data-a="fauf:${f.u}"><i>${k+1}</i><div><b>${esc(f.n)}${f.ich?' (du)':''}</b><small>${f.s?(f.ich?'online':fZeit(nz(s.t))):'keine Daten'}</small></div><strong>${fSort=='e'?eu(nz(s.e))+'/s':nz(s.st)+(nz(s.st)==1?' Stadt':' Städte')}</strong></button>`+
+ (fAuf==f.u?`<div class="fd">${[['Einkommen',eu(nz(s.e))+'/s'],['Geld',eu(nz(s.m))],['Städte',nz(s.st)+' von '+CI.length],['Länder',nz(s.la)+' von '+Object.keys(LK).length],['Läden',nz(s.lad).toLocaleString('de-DE')],['Wahrzeichen',nz(s.wz)],['Wiedergeburten',nz(s.wg)],['Insgesamt verdient',eu(nz(s.ges))]].map(([a,b])=>`<div>${a}<b>${b}</b></div>`).join('')}${f.ich?'':`<button class="kauf rot" data-a="fraus:${f.u}">${frage=='r'+f.u?'Wirklich entfernen?':'Freund entfernen'}</button>`}</div>`:'')}).join('')+
+ (fL&&!fL.fr.length?'<p class="leer">Noch keine Freunde. Schick jemandem deinen Code!</p>':'')+
+ `<div style="margin-top:26px"><button class="kauf rot" style="font-size:15px" data-a="floe">${frage=='floe'?'Wirklich löschen? Freunde und Code sind dann weg':'Freunde-Profil löschen'}</button></div>`}
+setInterval(fTakt,120000);
 // ---------- Ablauf ----------
 let vor=0,ha=0,hb=0,sv=0;
 function lauf(now){requestAnimationFrame(lauf);const ms=now-vor;if(ms<15)return;vor=now;const dt=Math.min(1,ms/1000),v=ein()*dt;G.m+=v;G.ges+=v;
@@ -479,5 +542,6 @@ function start0(){if(!anz(G.s[0])&&!G.tipp)tipp('Tippe auf einen Laden mit grün
 addEventListener('resize',mass);document.addEventListener('visibilitychange',()=>{if(document.hidden)sichern()});addEventListener('pagehide',sichern);
 laden();rechne(G.c);G.s.forEach((s,i)=>{if(s&&s.b!==BAL)warte.push(i)});mass();heim();hud(true);start0();requestAnimationFrame(t=>{vor=t;lauf(t+16)});
 if(document.fonts)document.fonts.ready.then(()=>dirty=true);
+setTimeout(fTakt,2500);
 window.spielBereit=true;
 </script></body></html>

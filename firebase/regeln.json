@@ -1,0 +1,50 @@
+{
+  "rules": {
+    ".read": false,
+    ".write": false,
+    "codes": {
+      "$code": {
+        ".read": "auth != null",
+        ".write": "auth != null && ((!data.exists() && newData.val() === auth.uid) || (data.val() === auth.uid && !newData.exists()))",
+        ".validate": "$code.matches(/^[A-HJ-NP-Z2-9]{6}$/) && newData.isString()"
+      }
+    },
+    "profil": {
+      "$uid": {
+        ".read": "auth != null",
+        ".write": "auth != null && auth.uid === $uid",
+        ".validate": "newData.hasChildren(['n'])",
+        "n": { ".validate": "newData.isString() && newData.val().length >= 2 && newData.val().length <= 16" },
+        "$x": { ".validate": false }
+      }
+    },
+    "anfragen": {
+      "$an": {
+        ".read": "auth != null && auth.uid === $an",
+        "$von": {
+          ".read": "auth != null && auth.uid === $von",
+          ".write": "auth != null && ((auth.uid === $von && $von !== $an && (!newData.exists() || !root.child('freunde/' + $an + '/' + $von).exists())) || (auth.uid === $an && !newData.exists()))",
+          ".validate": "newData.isNumber() && newData.val() === now && root.child('profil/' + $an).exists()"
+        }
+      }
+    },
+    "freunde": {
+      "$a": {
+        ".read": "auth != null && auth.uid === $a",
+        "$b": {
+          ".write": "auth != null && (auth.uid === $a || auth.uid === $b)",
+          ".validate": "newData.val() === true && ((auth.uid === $a && root.child('anfragen/' + $a + '/' + $b).exists()) || (auth.uid === $b && root.child('anfragen/' + $b + '/' + $a).exists()))"
+        }
+      }
+    },
+    "stat": {
+      "$uid": {
+        ".read": "auth != null && (auth.uid === $uid || root.child('freunde/' + $uid + '/' + auth.uid).exists())",
+        ".write": "auth != null && auth.uid === $uid",
+        ".validate": "newData.hasChildren(['e', 'st', 't'])",
+        "t": { ".validate": "newData.val() === now" },
+        "$x": { ".validate": "$x.matches(/^(e|m|ges|st|la|lad|wz|wg)$/) && newData.isNumber() && newData.val() >= 0" }
+      }
+    }
+  }
+}

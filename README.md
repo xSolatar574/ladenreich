@@ -5,6 +5,7 @@ Handyspiel: Läden in 855 Städten aus 197 Ländern kaufen, zu Schleifen verbind
 - `index.html`: das Spiel (Quelle)
 - `app/`: fertige Offline-Version, die sich die Android-App als Update holt
 - `android/`: die Android-App
+- `firebase/regeln.json`: Zugriffsregeln der Realtime Database (Freundesystem). Der Web-Schlüssel im Spiel ist öffentlich, geschützt sind die Daten durch diese Regeln
 - `vendor/`: Schrift Rubik (OFL), `welt.json` mit Städten (GeoNames, CC BY 4.0) und Ländergrenzen (Natural Earth, gemeinfrei), erzeugt mit `werkzeug/`
 
 ## Update herausgeben
